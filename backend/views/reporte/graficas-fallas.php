@@ -24,6 +24,35 @@ $totalesCat = array_map(static fn (array $r): int => (int) $r['total'], $porCate
     border-radius: 12px;
     padding: 2rem;
 }
+.encabezado-reporte-fallas {
+    gap: 1rem;
+}
+.contenedor-grafica-fallas {
+    background: #fcf9fa;
+    border: 1px solid #efe3e7;
+    border-radius: 10px;
+    padding: 1.25rem;
+}
+.tabla-fallas-uno thead th {
+    background-color: #7d0d30 !important;
+    color: #ffffff !important;
+    border-color: #670a27 !important;
+    padding: 0.6rem 0.75rem;
+    font-weight: 600;
+}
+.tabla-fallas-uno tbody tr:hover {
+    background-color: #fdf6f8;
+}
+.btn-pdf-uno {
+    background-color: #7d0d30;
+    border-color: #7d0d30;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.btn-pdf-uno:hover {
+    background-color: #620925;
+    border-color: #620925;
+    color: #ffffff;
+}
 @media print {
     @page {
         margin: 0;
@@ -42,40 +71,45 @@ $totalesCat = array_map(static fn (array $r): int => (int) $r['total'], $porCate
         box-shadow: none !important;
         padding: 1.5cm !important;
     }
+    .contenedor-grafica-fallas {
+        background: #ffffff !important;
+        border: 1px solid #e5d8dc !important;
+        break-inside: avoid;
+    }
 }
 </style>
 
 <div class="reporte-graficas-fallas py-2">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 no-print">
         <?= Html::a('← Regresar a Reportes', ['index'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
-        <button type="button" onclick="window.print()" class="btn text-white btn-sm px-3" style="background-color: #7d0d30;">
+        <button type="button" onclick="window.print()" class="btn text-white btn-sm px-3 btn-pdf-uno">
             🖨️ Imprimir / Exportar PDF
         </button>
     </div>
 
     <div class="hoja-uno shadow-sm">
-        <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between border-bottom pb-3 mb-4 encabezado-reporte-fallas">
             <div>
                 <?= Html::img(Yii::getAlias('@web/images/UnoiM.png'), [
                     'alt' => 'UNO',
                     'style' => 'max-height: 55px;',
                 ]) ?>
             </div>
-            <div class="text-end">
-                <h2 class="h5 fw-bold mb-0 text-uppercase" style="color: #7d0d30;">
+            <div class="text-start text-md-end">
+                <h2 class="h5 fw-bold mb-1 text-uppercase" style="color: #7d0d30;">
                     <?= Html::encode($this->title) ?>
                 </h2>
                 <small class="text-muted">Fecha de emisión: <?= date('d/m/Y H:i') ?> | Total de reportes: <?= $totalFallas ?></small>
             </div>
         </div>
 
-        <div class="mb-4">
+        <div class="mb-4 contenedor-grafica-fallas">
             <canvas id="graficaBarrasFallas" height="120"></canvas>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-sm align-middle mb-0">
-                <thead style="background-color: #7d0d30; color: #ffffff;">
+            <table class="table table-bordered table-sm align-middle mb-0 tabla-fallas-uno">
+                <thead>
                     <tr>
                         <th>Categoría de falla</th>
                         <th class="text-center">Cantidad reportada</th>
