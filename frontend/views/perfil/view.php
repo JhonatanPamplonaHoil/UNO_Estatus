@@ -126,23 +126,6 @@ $this->params['breadcrumbs'][] = $this->title;
                     <p class="mb-0 opacity-75 small">Información general del usuario</p>
                 </div>
             </div>
-
-            <div class="d-flex gap-2 align-items-center">
-                <?php
-                //esto no es necesario pero está aquí como ejemplo
-                if (PermisosHelpers::userDebeSerPropietario('perfil', $model->id)) {
-                    echo Html::a('Update', ['update', 'id' => $model->id],
-                        ['class' => 'btn btn-primary btn-uno-primary']);
-                } ?>
-
-                <?= Html::a('Delete', ['delete', 'id' => $model->id], [
-                    'class' => 'btn btn-danger btn-uno-danger',
-                    'data' => [
-                        'confirm' => Yii::t('app', 'Are you sure to delete this item?'),
-                        'method' => 'post',
-                    ],
-                ]) ?>
-            </div>
         </div>
 
         <!-- Tabla de Detalle -->
