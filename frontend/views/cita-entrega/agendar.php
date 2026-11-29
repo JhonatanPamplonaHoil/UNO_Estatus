@@ -9,29 +9,27 @@ use yii\helpers\Url;
 
 $this->title = 'Agendar cita de entrega de título';
 
-// Registrar librerías (FullCalendar y SweetAlert2) para la interfaz
 $this->registerJsFile('https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js', ['position' => \yii\web\View::POS_HEAD]);
 $this->registerJsFile('https://cdn.jsdelivr.net/npm/sweetalert2@11', ['position' => \yii\web\View::POS_HEAD]);
 
-// CSS para ajustar el calendario y la interfaz sin deformar al achicar la ventana
 $this->registerCss("
     .cita-entrega-agendar .uno-cita-shell {
-        background-color: rgba(255, 255, 255, 0.96);
-        border: 1px solid rgba(158, 42, 75, 0.18);
-        border-radius: 14px;
-        box-shadow: 0 10px 26px rgba(68, 12, 28, 0.1);
+        background-color: rgba(255, 255, 255, 0.97);
+        border: 1px solid rgba(125, 13, 48, 0.18);
+        border-radius: 16px;
+        box-shadow: 0 14px 32px rgba(74, 4, 26, 0.11);
         overflow: hidden;
     }
 
     .cita-entrega-agendar .uno-cita-banner {
-        background-color: #5c0f24;
-        padding: 1.35rem 1.75rem;
-        border-bottom: 2px solid rgba(233, 190, 88, 0.55);
+        background: linear-gradient(135deg, #4a041a 0%, #7d0d30 100%);
+        padding: 1.45rem 1.85rem;
+        border-bottom: 3px solid #e9be58;
     }
 
     .cita-entrega-agendar .uno-cita-title {
         margin: 0;
-        font-size: clamp(1.35rem, 2.3vw, 1.9rem);
+        font-size: clamp(1.35rem, 2.3vw, 1.85rem);
         font-weight: 700;
         color: #ffffff;
         letter-spacing: -0.01em;
@@ -40,14 +38,14 @@ $this->registerCss("
     }
 
     .cita-entrega-agendar .uno-cita-subtitle {
-        margin: 0.3rem 0 0;
+        margin: 0.35rem 0 0;
         font-size: 0.92rem;
-        color: rgba(255, 255, 255, 0.78);
+        color: rgba(255, 255, 255, 0.85);
         line-height: 1.35;
     }
 
     .cita-entrega-agendar .uno-cita-body {
-        padding: 1.35rem 1.5rem 1.5rem;
+        padding: 1.45rem 1.6rem 1.65rem;
     }
 
     .cita-entrega-agendar .uno-cita-programada {
@@ -56,7 +54,7 @@ $this->registerCss("
         border-left: 5px solid #198754;
         border-radius: 12px;
         color: #1f2d26;
-        padding: 1.25rem 1.4rem;
+        padding: 1.3rem 1.45rem;
     }
 
     .cita-entrega-agendar .uno-cita-programada h4 {
@@ -66,33 +64,84 @@ $this->registerCss("
     }
 
     .cita-entrega-agendar .uno-cita-info {
-        background-color: rgba(158, 42, 75, 0.05);
-        border: 1px solid rgba(158, 42, 75, 0.16);
+        background-color: #fdf7f9;
+        border: 1px solid rgba(125, 13, 48, 0.16);
         border-left: 4px solid #e9be58;
         border-radius: 10px;
         color: #2d141c;
-        padding: 0.95rem 1.15rem;
+        padding: 1rem 1.2rem;
         margin-bottom: 1.25rem;
     }
 
     .cita-entrega-agendar .uno-calendar-card {
         background-color: #ffffff;
-        border: 1px solid rgba(158, 42, 75, 0.14);
+        border: 1px solid rgba(125, 13, 48, 0.15);
         border-radius: 12px;
-        box-shadow: 0 4px 16px rgba(158, 42, 75, 0.06);
+        box-shadow: 0 6px 18px rgba(125, 13, 48, 0.06);
     }
 
     #calendar {
         max-width: 900px;
         width: 100%;
         margin: 0 auto;
-        background: #fff;
+        background: #ffffff;
         padding: 20px;
-        border-radius: 8px;
+        border-radius: 10px;
+    }
+
+    .fc .fc-button-primary {
+        background-color: #7d0d30;
+        border-color: #7d0d30;
+        color: #ffffff;
+        font-weight: 600;
+        border-radius: 0.45rem;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .fc .fc-button-primary:hover,
+    .fc .fc-button-primary:not(:disabled).fc-button-active {
+        background-color: #5c0620;
+        border-color: #5c0620;
+        color: #ffffff;
+    }
+
+    .fc .fc-col-header-cell {
+        background-color: #faf5f7;
+    }
+
+    .fc .fc-col-header-cell-cushion {
+        color: #4a041a;
+        font-weight: 700;
+        text-decoration: none;
+        padding: 0.45rem 0.25rem;
+        display: inline-block;
+    }
+
+    .fc .fc-daygrid-day-number {
+        color: #4a041a;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 0.35rem 0.5rem;
+    }
+
+    .fc .fc-daygrid-day.fc-day-today {
+        background-color: rgba(233, 190, 88, 0.14) !important;
     }
 
     .fc-event {
         cursor: pointer;
+        border-radius: 0.4rem !important;
+        padding: 0.15rem 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: none !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .fc-event:hover {
+        transform: translateY(-1px);
+        filter: brightness(0.96);
     }
 
     .fc .fc-toolbar {
@@ -103,12 +152,13 @@ $this->registerCss("
     .fc .fc-toolbar-title {
         font-size: clamp(1.05rem, 2vw, 1.45rem);
         font-weight: 700;
-        color: #2d141c;
+        color: #4a041a;
+        text-transform: capitalize;
     }
 
     @media (max-width: 767.98px) {
         .cita-entrega-agendar .uno-cita-banner {
-            padding: 1.1rem 1.15rem;
+            padding: 1.15rem 1.2rem;
         }
 
         .cita-entrega-agendar .uno-cita-body {
@@ -135,7 +185,6 @@ $this->registerCss("
 
         <div class="uno-cita-body">
             <?php if ($citaExistente): ?>
-                <!-- Mensaje si el alumno ya apartó su cita -->
                 <div class="alert alert-success shadow-sm uno-cita-programada">
                     <h4><i class="fas fa-check-circle"></i> ¡Ya tienes una cita programada!</h4>
                     <hr>
@@ -160,7 +209,6 @@ $this->registerCss("
                      ) ?>
                 </div>
             <?php else: ?>
-                <!-- Instrucciones y Calendario -->
                 <div class="alert alert-info uno-cita-info">
                     <strong>Instrucciones:</strong> Selecciona un día en color <span class="badge" style="background-color: #28a745;">Verde</span> para agendar tu cita. Los días en rojo indican que el cupo está lleno o no hay servicio.
                 </div>
@@ -182,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     var calendar = new FullCalendar.Calendar(calendarEl, {
         initialView: 'dayGridMonth',
-        locale: 'es', // Idioma español
+        locale: 'es',
         eventDisplay: 'block',
         headerToolbar: {
             left: 'prev,next today',
@@ -193,10 +241,8 @@ document.addEventListener('DOMContentLoaded', function() {
             today: 'Hoy',
             month: 'Mes'
         },
-        // Aquí conectamos con la función JSON del controlador
         events: '<?= Url::to(['cita-entrega/eventos']) ?>',
         
-        // Acción al hacer clic en un evento (día)
         eventClick: function(info) {
             info.jsEvent.preventDefault();
 
@@ -210,7 +256,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // Confirmación antes de agendar
             Swal.fire({
                 title: 'Confirmar Cita',
                 text: `¿Deseas agendar tu entrega para el día ${fechaFmt} en horario de ${horario}?`,
@@ -222,12 +267,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 cancelButtonText: 'Cancelar'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    // Petición AJAX POST
                     fetch('<?= Url::to(['cita-entrega/guardar-cita']) ?>', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/x-www-form-urlencoded',
-                            'X-CSRF-Token': yii.getCsrfToken() // Protección nativa de Yii2
+                            'X-CSRF-Token': yii.getCsrfToken()
                         },
                         body: new URLSearchParams({
                             'disponibilidad_id': disponibilidadId,
@@ -238,11 +282,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     .then(data => {
                         if (data.success) {
                             Swal.fire('¡Agendada!', data.message, 'success').then(() => {
-                                location.reload(); // Recarga para mostrar el cuadro verde de éxito
+                                location.reload();
                             });
                         } else {
                             Swal.fire('Error', data.message, 'error');
-                            calendar.refetchEvents(); // Refresca los cupos por si alguien más la ganó
+                            calendar.refetchEvents();
                         }
                     })
                     .catch(error => {

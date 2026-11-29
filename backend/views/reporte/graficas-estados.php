@@ -27,6 +27,36 @@ $porcentajes = array_map(
     border-radius: 12px;
     padding: 2rem;
 }
+.encabezado-reporte {
+    gap: 1rem;
+}
+.tarjeta-grafica {
+    background: #fcf9fa;
+    border: 1px solid #efe3e7;
+    border-radius: 10px;
+    padding: 1.25rem;
+    height: 100%;
+}
+.tabla-resumen-uno thead th {
+    background-color: #7d0d30 !important;
+    color: #ffffff !important;
+    border-color: #670a27 !important;
+    padding: 0.6rem 0.75rem;
+    font-weight: 600;
+}
+.tabla-resumen-uno tbody tr:hover {
+    background-color: #fdf6f8;
+}
+.btn-accion-uno {
+    background-color: #7d0d30;
+    border-color: #7d0d30;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.btn-accion-uno:hover {
+    background-color: #620925;
+    border-color: #620925;
+    color: #ffffff;
+}
 @media print {
     @page {
         margin: 0;
@@ -45,6 +75,11 @@ $porcentajes = array_map(
         box-shadow: none !important;
         padding: 1.5cm !important;
     }
+    .tarjeta-grafica {
+        background: #ffffff !important;
+        border: 1px solid #e5d8dc !important;
+        break-inside: avoid;
+    }
 }
 </style>
 
@@ -52,43 +87,47 @@ $porcentajes = array_map(
     <!-- Barra de acciones (oculta al imprimir/PDF) -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 no-print">
         <?= Html::a('← Regresar a Reportes', ['index'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
-        <button type="button" onclick="window.print()" class="btn text-white btn-sm px-3" style="background-color: #7d0d30;">
+        <button type="button" onclick="window.print()" class="btn text-white btn-sm px-3 btn-accion-uno">
             🖨️ Imprimir / Exportar PDF
         </button>
     </div>
 
     <!-- Hoja con formato institucional UNO -->
     <div class="hoja-uno shadow-sm">
-        <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between border-bottom pb-3 mb-4 encabezado-reporte">
             <div>
                 <?= Html::img(Yii::getAlias('@web/images/UnoiM.png'), [
                     'alt' => 'UNO',
                     'style' => 'max-height: 55px;',
                 ]) ?>
             </div>
-            <div class="text-end">
-                <h2 class="h5 fw-bold mb-0 text-uppercase" style="color: #7d0d30;">
+            <div class="text-start text-md-end">
+                <h2 class="h5 fw-bold mb-1 text-uppercase" style="color: #7d0d30;">
                     <?= Html::encode($this->title) ?>
                 </h2>
                 <small class="text-muted">Fecha de emisión: <?= date('d/m/Y H:i') ?> | Total de alumnos: <?= $totalGeneral ?></small>
             </div>
         </div>
 
-        <div class="row g-4 align-items-center mb-4">
+        <div class="row g-4 align-items-stretch mb-4">
             <div class="col-12 col-lg-7">
-                <h6 class="fw-bold text-center mb-3">Cantidad de alumnos por estado (Barras)</h6>
-                <canvas id="graficaBarrasEstados" height="160"></canvas>
+                <div class="tarjeta-grafica">
+                    <h6 class="fw-bold text-center mb-3" style="color: #4a1525;">Cantidad de alumnos por estado (Barras)</h6>
+                    <canvas id="graficaBarrasEstados" height="160"></canvas>
+                </div>
             </div>
             <div class="col-12 col-lg-5">
-                <h6 class="fw-bold text-center mb-3">Distribución porcentual (Pastel)</h6>
-                <canvas id="graficaPastelEstados" height="200"></canvas>
+                <div class="tarjeta-grafica d-flex flex-column justify-content-between">
+                    <h6 class="fw-bold text-center mb-3" style="color: #4a1525;">Distribución porcentual (Pastel)</h6>
+                    <canvas id="graficaPastelEstados" height="200"></canvas>
+                </div>
             </div>
         </div>
 
         <!-- Tabla resumen -->
         <div class="table-responsive">
-            <table class="table table-bordered table-sm align-middle mb-0">
-                <thead style="background-color: #7d0d30; color: #ffffff;">
+            <table class="table table-bordered table-sm align-middle mb-0 tabla-resumen-uno">
+                <thead>
                     <tr>
                         <th>Estado del trámite</th>
                         <th class="text-center">Cantidad de alumnos</th>
