@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 /** @var yii\web\View $this */
@@ -8,15 +7,25 @@ use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
 use yii\helpers\Html;
 
+$iconoFalla = Html::img('@web/images/iconofalla.png', [
+    'alt' => 'Reportar falla',
+    'class' => 'uno-icon-falla',
+]);
+
+$reportarFallaItem = [
+    [
+        'label' => $iconoFalla . '<span>Reportar falla</span>',
+        'url' => ['/site/reportar-falla'],
+        'linkOptions' => [
+            'title' => 'Reportar falla',
+        ],
+    ],
+];
+
 $items = [
     [
         'label' => 'Inicio',
         'url' => ['/site/index'],
-    ],
-   
-    [
-        'label' => 'Reportar falla',
-        'url' => ['/site/reportar-falla'],
     ],
     [
         'label' => 'Estatus',
@@ -24,9 +33,10 @@ $items = [
         'visible' => !Yii::$app->user->isGuest,
     ],
     [
-        'label' => 'Agendar cita', 
-        'url' => ['/cita-entrega/agendar'], 
-        'visible' => !Yii::$app->user->isGuest],
+        'label' => 'Agendar cita',
+        'url' => ['/cita-entrega/agendar'],
+        'visible' => !Yii::$app->user->isGuest,
+    ],
     [
         'label' => 'Perfil',
         'url' => ['/perfil/view'],
@@ -106,6 +116,9 @@ $items = [
     }
 
     .nav-uno .nav-item .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.42rem;
         color: #ffffff !important;
         font-size: 0.9rem;
         font-weight: 500;
@@ -116,6 +129,16 @@ $items = [
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
         transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
         white-space: nowrap;
+    }
+
+    .nav-uno .uno-icon-falla {
+        height: 20px;
+        width: auto;
+        object-fit: contain;
+        background-color: #ffffff;
+        border-radius: 5px;
+        padding: 2px;
+        flex-shrink: 0;
     }
 
     .nav-uno .nav-item .nav-link:hover,
@@ -149,27 +172,6 @@ $items = [
         background-color: rgba(58, 10, 24, 0.56);
         border-color: #f4c862;
         color: #ffffff !important;
-    }
-
-    .nav-uno #theme-toggle {
-        width: 38px;
-        height: 38px;
-        padding: 0 !important;
-        border-radius: 8px;
-        border: 1px solid rgba(244, 200, 98, 0.58);
-        background-color: rgba(255, 255, 255, 0.1);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
-        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.22s ease;
-        flex-shrink: 0;
-    }
-
-    .nav-uno #theme-toggle:hover {
-        background-color: rgba(255, 255, 255, 0.2);
-        border-color: #f4c862;
-        transform: translateY(-1px) rotate(12deg);
     }
 
     .nav-uno .navbar-toggler {
@@ -209,11 +211,6 @@ $items = [
             width: 100%;
             white-space: normal;
         }
-
-        .nav-uno #theme-toggle {
-            margin-top: 0.45rem;
-            width: 100%;
-        }
     }
 </style>
 <header id="header">
@@ -231,12 +228,11 @@ $items = [
             'items' => $items,
         ],
     ) ?>
-    <?= Html::button(
-        '&#127769;',
+    <?= Nav::widget(
         [
-            'id' => 'theme-toggle',
-            'class' => 'btn btn-link nav-link fs-5',
-            'aria-label' => 'Switch to dark mode',
+            'options' => ['class' => 'navbar-nav ms-auto mt-2 mt-md-0'],
+            'encodeLabels' => false,
+            'items' => $reportarFallaItem,
         ],
     ) ?>
     <?php NavBar::end() ?>
