@@ -7,6 +7,7 @@ namespace frontend\models;
 use common\models\User;
 use common\models\ValorHelpers;
 use frontend\models\Perfil;
+use Throwable;
 use Yii;
 use yii\base\Model;
 use yii\mail\MailerInterface;
@@ -30,12 +31,19 @@ class SignupForm extends Model
     public function rules(): array
     {
         return [
-            ['username', 'trim'],
+            // Capitaliza la primera letra de cada palabra (soporta acentos y ñ)
+            [
+                ['username', 'apellido_paterno', 'apellido_materno'],
+                'filter',
+                'filter' => static function ($value): string {
+                    return mb_convert_case(trim((string) $value), MB_CASE_TITLE, 'UTF-8');
+                },
+            ],
+
             ['username', 'required'],
             ['username', 'unique', 'targetClass' => User::class, 'message' => 'Este nombre de usuario ya está registrado.'],
             ['username', 'string', 'min' => 2, 'max' => 255],
 
-            [['apellido_paterno', 'apellido_materno'], 'trim'],
             ['apellido_paterno', 'required', 'message' => 'El apellido paterno es obligatorio.'],
             ['apellido_materno', 'required', 'message' => 'El apellido materno es obligatorio.'],
             [['apellido_paterno', 'apellido_materno'], 'string', 'max' => 100],
@@ -94,37 +102,50 @@ class SignupForm extends Model
             return null;
         }
 
-        $user = new User();
-        $user->username = $this->username;
-        $user->apellido_paterno = $this->apellido_paterno;
-        $user->apellido_materno = $this->apellido_materno;
-        $user->email = $this->email;
-        $user->telefono = $this->telefono;
-        $user->setPassword($this->password);
-        $user->generateAuthKey();
+        $transaction = Yii::$app->db->beginTransaction();
 
-        // Asignación de rol y estado institucional
-        $user->rol_id = 1; // Usuario / Egresado
-        $user->estado_id = ValorHelpers::getEstadoId('Activo');
+        try {
+            $user = new User();
+            $user->username = $this->username;
+            $user->apellido_paterno = $this->apellido_paterno;
+            $user->apellido_materno = $this->apellido_materno;
+            $user->email = $this->email;
+            $user->telefono = $this->telefono;
+            $user->setPassword($this->password);
+            $user->generateAuthKey();
 
-        if ($user->save()) {
+            // Asignación de rol y estado institucional
+            $user->rol_id = 1; // Usuario / Egresado
+            $user->estado_id = ValorHelpers::getEstadoId('Activo');
+
+            if (!$user->save()) {
+                $transaction->rollBack();
+                return false;
+            }
+
             // Creación automática del perfil asociado al usuario
             $perfil = new Perfil();
             $perfil->user_id = $user->id;
             $perfil->nombre = $this->username;
-            // Si tu tabla perfil tiene columna 'apellido', descomenta la siguiente línea:
-            // $perfil->apellido = trim($this->apellido_paterno . ' ' . $this->apellido_materno);
+            $perfil->apellido = trim($this->apellido_paterno . ' ' . $this->apellido_materno);
             $perfil->genero_id = 1;
             $perfil->fecha_nacimiento = date('Y-m-d');
 
-            $perfil->save(false);
+            if (!$perfil->save(false)) {
+                $transaction->rollBack();
+                return false;
+            }
+
+            $transaction->commit();
 
             // Iniciar sesión automáticamente con la nueva cuenta
             Yii::$app->user->login($user);
 
             return true;
+        } catch (Throwable $e) {
+            $transaction->rollBack();
+            Yii::error('Error al registrar usuario y perfil: ' . $e->getMessage(), __METHOD__);
+            return false;
         }
-
-        return false;
     }
 }

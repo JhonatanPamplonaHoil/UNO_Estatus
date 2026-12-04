@@ -171,7 +171,7 @@ $labelOptions = ['class' => 'form-label fw-semibold text-secondary small mb-1'];
                             'options' => ['class' => 'mb-0'],
                             'template' => sprintf($htmlIcon, '👤'),
                             'inputOptions' => [
-                                'class' => 'form-control',
+                                'class' => 'form-control capitalizar',
                                 'placeholder' => 'Nombre de usuario',
                             ],
                         ])->textInput()->label('Nombre de usuario', $labelOptions) ?>
@@ -183,7 +183,7 @@ $labelOptions = ['class' => 'form-label fw-semibold text-secondary small mb-1'];
                                 'options' => ['class' => 'mb-0'],
                                 'template' => sprintf($htmlIcon, '📝'),
                                 'inputOptions' => [
-                                    'class' => 'form-control',
+                                    'class' => 'form-control capitalizar',
                                     'placeholder' => 'Apellido paterno',
                                 ],
                             ])->textInput()->label('Apellido paterno', $labelOptions) ?>
@@ -194,7 +194,7 @@ $labelOptions = ['class' => 'form-label fw-semibold text-secondary small mb-1'];
                                 'options' => ['class' => 'mb-0'],
                                 'template' => sprintf($htmlIcon, '📝'),
                                 'inputOptions' => [
-                                    'class' => 'form-control',
+                                    'class' => 'form-control capitalizar',
                                     'placeholder' => 'Apellido materno',
                                 ],
                             ])->textInput()->label('Apellido materno', $labelOptions) ?>
@@ -273,7 +273,19 @@ $labelOptions = ['class' => 'form-label fw-semibold text-secondary small mb-1'];
 </div>
 
 <?php
-$this->registerJs(<<<JS
+$this->registerJs(<<<'JS'
+// Capitalizar primera letra en tiempo real (username, apellido paterno y materno)
+$('.capitalizar').on('input', function () {
+    const start = this.selectionStart;
+    const end = this.selectionEnd;
+    this.value = this.value
+        .toLowerCase()
+        .replace(/(^|\s)\S/g, function (letra) {
+            return letra.toUpperCase();
+        });
+    this.setSelectionRange(start, end);
+});
+
 const passInput = $('#signupform-password');
 const repeatInput = $('#signupform-password_repeat');
 const statusIcons = $('.pass-status-icon');

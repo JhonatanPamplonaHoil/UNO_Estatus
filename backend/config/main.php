@@ -13,6 +13,20 @@ return [
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
     'modules' => [],
+    'as access' => [
+        'class' => \yii\filters\AccessControl::class,
+        'except' => ['site/login', 'site/error', 'site/logout'],
+        'rules' => [
+            [
+                'allow' => true,
+                'roles' => ['@'],
+                'matchCallback' => function ($rule, $action) {
+                    return \common\models\PermisosHelpers::requerirMinimoRol('Admin')
+                        && \common\models\PermisosHelpers::requerirEstado('Activo');
+                },
+            ],
+        ],
+    ],
     'components' => [
         'request' => [
             'csrfParam' => '_csrf-backend',
@@ -20,7 +34,7 @@ return [
         'user' => [
             'identityClass' => \common\models\User::class,
             'enableAutoLogin' => false, // Desactivado para que no ignore el timeout
-            'authTimeout' => 1200,      // Cierra sesión tras 1 hora de inactividad
+            'authTimeout' => 1200,      // Cierra sesión tras 20 minutos de inactividad
             'identityCookie' => ['name' => '_identity-backend', 'httpOnly' => true],
         ],
         'session' => [
