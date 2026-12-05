@@ -13,8 +13,23 @@ $this->title = 'Reporte de Fallas Presentadas en el Sistema';
 $this->params['breadcrumbs'][] = ['label' => 'Generación de Reportes', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
+$paletaColores = [
+    '#000000', // Negro
+    '#1d4ed8', // Azul
+    '#d97706', // Ámbar / Naranja
+    '#059669', // Verde esmeralda
+    '#7c3aed', // Morado
+    '#dc2626', // Rojo
+    '#0891b2', // Cian
+    '#4b5563', // Gris pizarra
+];
+
 $labelsCat = array_column($porCategoria, 'categoria');
 $totalesCat = array_map(static fn (array $r): int => (int) $r['total'], $porCategoria);
+$coloresCat = [];
+foreach (array_values($porCategoria) as $i => $_) {
+    $coloresCat[] = $paletaColores[$i % count($paletaColores)];
+}
 ?>
 
 <style>
@@ -43,6 +58,16 @@ $totalesCat = array_map(static fn (array $r): int => (int) $r['total'], $porCate
 .tabla-fallas-uno tbody tr:hover {
     background-color: #fdf6f8;
 }
+.color-dot-falla {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
 .btn-pdf-uno {
     background-color: #7d0d30;
     border-color: #7d0d30;
@@ -65,6 +90,8 @@ $totalesCat = array_map(static fn (array $r): int => (int) $r['total'], $porCate
         padding: 0 !important;
         max-width: 100% !important;
         background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     .hoja-uno {
         border: none !important;
@@ -116,9 +143,12 @@ $totalesCat = array_map(static fn (array $r): int => (int) $r['total'], $porCate
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($porCategoria as $fila): ?>
+                    <?php foreach (array_values($porCategoria) as $i => $fila): ?>
                         <tr>
-                            <td><?= Html::encode($fila['categoria']) ?></td>
+                            <td>
+                                <span class="color-dot-falla" style="background-color: <?= $coloresCat[$i] ?>;"></span>
+                                <?= Html::encode($fila['categoria']) ?>
+                            </td>
                             <td class="text-center fw-semibold"><?= (int) $fila['total'] ?></td>
                         </tr>
                     <?php endforeach; ?>
@@ -137,8 +167,9 @@ new Chart(document.getElementById('graficaBarrasFallas'), {
         datasets: [{
             label: 'Reportes de falla',
             data: <?= json_encode($totalesCat) ?>,
-            backgroundColor: '#7d0d30',
-            borderRadius: 6
+            backgroundColor: <?= json_encode($coloresCat) ?>,
+            borderRadius: 6,
+            maxBarThickness: 90
         }]
     },
     options: {
